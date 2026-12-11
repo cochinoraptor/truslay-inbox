@@ -15,6 +15,7 @@ export const DEFAULT_PREFERENCES: AdPreferences = {
   categories: ['Viajes', 'Tecnología'],
   maxPerDay: 3,
   blockedBrands: [],
+  ignoredBrands: [],
 };
 
 const STORAGE_KEY = 'truslay.adPreferences';
@@ -31,6 +32,7 @@ export function loadPreferences(): AdPreferences {
       maxPerDay:
         typeof parsed.maxPerDay === 'number' ? parsed.maxPerDay : DEFAULT_PREFERENCES.maxPerDay,
       blockedBrands: Array.isArray(parsed.blockedBrands) ? parsed.blockedBrands : [],
+      ignoredBrands: Array.isArray(parsed.ignoredBrands) ? parsed.ignoredBrands : [],
     };
   } catch {
     return DEFAULT_PREFERENCES;
@@ -51,11 +53,13 @@ interface Props {
 export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props) {
   const [draft, setDraft] = useState<AdPreferences>(preferences);
   const [brandInput, setBrandInput] = useState('');
+  const [ignoreInput, setIgnoreInput] = useState('');
 
   useEffect(() => {
     if (open) {
       setDraft(preferences);
       setBrandInput('');
+      setIgnoreInput('');
     }
   }, [open, preferences]);
 
@@ -85,6 +89,24 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
     setDraft((current) => ({
       ...current,
       blockedBrands: current.blockedBrands.filter((item) => item !== brand),
+    }));
+  };
+
+  const addIgnored = () => {
+    const brand = ignoreInput.trim();
+    if (!brand) return;
+    setDraft((current) =>
+      current.ignoredBrands.some((item) => item.toLowerCase() === brand.toLowerCase())
+        ? current
+        : { ...current, ignoredBrands: [...current.ignoredBrands, brand] },
+    );
+    setIgnoreInput('');
+  };
+
+  const removeIgnored = (brand: string) => {
+    setDraft((current) => ({
+      ...current,
+      ignoredBrands: current.ignoredBrands.filter((item) => item !== brand),
     }));
   };
 
@@ -181,6 +203,48 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
             ))}
             {draft.blockedBrands.length === 0 && (
               <span className="text-xs text-muted">Ninguna marca bloqueada.</span>
+            )}
+          </div>
+        </section>
+
+        <section className="mb-6">
+          <label className="mb-1 block text-sm font-medium text-white" htmlFor="ignored-brand">
+            Marcas que quiero ignorar
+          </label>
+          <p className="mb-2 text-xs text-muted">
+            Se ocultan del panel "Exposición de marca". En el futuro también bloquearán su
+            contexto.
+          </p>
+          <div className="flex gap-2">
+            <input
+              id="ignored-brand"
+              value={ignoreInput}
+              onChange={(event) => setIgnoreInput(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && addIgnored()}
+              placeholder="Ej. Nike"
+              className="flex-1 rounded-md border border-white/10 bg-navy px-3 py-2 text-sm text-white outline-none placeholder:text-muted/60 focus:border-[#a78bfa]"
+            />
+            <button
+              onClick={addIgnored}
+              className="rounded-md border border-[#a78bfa]/40 px-3 py-2 text-sm text-[#a78bfa] hover:bg-[#a78bfa]/10"
+            >
+              Añadir
+            </button>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {draft.ignoredBrands.map((brand) => (
+              <span
+                key={brand}
+                className="inline-flex items-center gap-2 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-3 py-1 text-xs text-[#a78bfa]"
+              >
+                {brand}
+                <button onClick={() => removeIgnored(brand)} aria-label={`Quitar ${brand}`}>
+                  ×
+                </button>
+              </span>
+            ))}
+            {draft.ignoredBrands.length === 0 && (
+              <span className="text-xs text-muted">Ninguna marca ignorada.</span>
             )}
           </div>
         </section>

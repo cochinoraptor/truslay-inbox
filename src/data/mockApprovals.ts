@@ -1,4 +1,4 @@
-import type { Approval } from '../types';
+import type { Approval, BrandExposure } from '../types';
 
 const MINUTE = 60_000;
 const now = Date.now();
@@ -236,4 +236,22 @@ export const mockResolved: Approval[] = [
       publisher: 'ainews.example',
     },
   },
+];
+
+/** Exposiciones de marca: el agente leyó el contexto, no compró nada. */
+export const mockExposures: BrandExposure[] = [
+  { id: 'exp_01', brands: ['Nike'], sourceUrl: 'https://sports.example/running-shoes', timestamp: now - 6 * MINUTE },
+  { id: 'exp_02', brands: ['Nike', 'Adidas'], sourceUrl: 'https://sports.example/best-sneakers-2026', timestamp: now - 26 * MINUTE },
+  { id: 'exp_03', brands: ['Apple'], sourceUrl: 'https://techdaily.example/laptop-guide', timestamp: now - 48 * MINUTE },
+  { id: 'exp_04', brands: ['Nike'], sourceUrl: 'https://marathon.example/training-plan', timestamp: now - 74 * MINUTE },
+  { id: 'exp_05', brands: ['Apple', 'Samsung'], sourceUrl: 'https://gadgetweekly.example/phone-review', timestamp: now - 96 * MINUTE },
+  { id: 'exp_06', brands: ['Nike'], sourceUrl: 'https://sports.example/trail-running', timestamp: now - 130 * MINUTE },
+  { id: 'exp_07', brands: ['Patagonia'], sourceUrl: 'https://outdoor.example/jackets', timestamp: now - 150 * MINUTE },
+  { id: 'exp_08', brands: ['Adidas'], sourceUrl: 'https://sports.example/football-boots', timestamp: now - 190 * MINUTE },
+  { id: 'exp_09', brands: ['Apple'], sourceUrl: 'https://techdaily.example/wearables', timestamp: now - 220 * MINUTE },
+  { id: 'exp_10', brands: ['Nike'], sourceUrl: 'https://marathon.example/recovery', timestamp: now - 260 * MINUTE },
+  { id: 'exp_11', brands: ['Banco Lumen'], sourceUrl: 'https://finanzas.example/cuentas', timestamp: now - 300 * MINUTE },
+  { id: 'exp_12', brands: ['Adidas'], sourceUrl: 'https://outdoor.example/hiking', timestamp: now - 340 * MINUTE },
+  { id: 'exp_13', brands: ['Samsung'], sourceUrl: 'https://techdaily.example/tv-guide', timestamp: now - 380 * MINUTE },
+  { id: 'exp_14', brands: ['Nike', 'Apple'], sourceUrl: 'https://fitness.example/smartwatch', timestamp: now - 420 * MINUTE },
 ];

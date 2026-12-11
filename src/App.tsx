@@ -7,17 +7,15 @@ import {
   loadPreferences,
   savePreferences,
 } from './components/AdPreferences';
+import { BrandExposureFeed, groupByBrand } from './components/BrandExposureFeed';
 import { FirewallUpsell } from './components/FirewallUpsell';
 import { decide, fetchSnapshot } from './lib/api';
-import { mockPending, mockResolved } from './data/mockApprovals';
-import {
-  categoryColor,
-  categoryLabel,
-  timeAgo,
-} from './lib/format';
-import type { AdPreferences, Approval, Category, Stats } from './types';
+import { mockExposures, mockPending, mockResolved } from './data/mockApprovals';
+import { categoryColor, categoryLabel, timeAgo } from './lib/format';
+import type { AdPreferences, Approval, BrandExposure, Category, Stats } from './types';
 
 type Filter = 'all' | Category;
+type View = 'approvals' | 'exposure';
 
 const FILTERS: { id: Filter; label: string; icon: string }[] = [
   { id: 'all', label: 'Todas', icon: '📥' },
@@ -43,6 +41,8 @@ function countStats(pending: Approval[], resolved: Approval[]): Stats {
 export default function App() {
   const [pending, setPending] = useState<Approval[]>(mockPending);
   const [resolved, setResolved] = useState<Approval[]>(mockResolved);
+  const [exposures, setExposures] = useState<BrandExposure[]>(mockExposures);
+  const [view, setView] = useState<View>('approvals');
   const [filter, setFilter] = useState<Filter>('all');
   const [online, setOnline] = useState(false);
   const [lastSync, setLastSync] = useState<number>(Date.now());
@@ -58,6 +58,7 @@ export default function App() {
         const snapshot = await fetchSnapshot(controller.signal);
         setPending(snapshot.pending);
         setResolved(snapshot.resolved);
+        setExposures(snapshot.exposures);
         setOnline(true);
       } catch {
         setOnline(false);
@@ -102,6 +103,22 @@ export default function App() {
     return result;
   }, [pending]);
 
+  const ignoredBrands = preferences.ignoredBrands;
+  const exposureStats = useMemo(() => groupByBrand(exposures), [exposures]);
+  const ignoredSet = useMemo(
+    () => new Set(ignoredBrands.map((brand) => brand.trim().toLowerCase())),
+    [ignoredBrands],
+  );
+  const visibleBrands = exposureStats.filter(
+    (item) => !ignoredSet.has(item.brand.toLowerCase()),
+  );
+  const totalMentions = visibleBrands.reduce((sum, item) => sum + item.count, 0);
+  const totalSources = new Set(
+    exposures
+      .filter((item) => item.brands.some((brand) => !ignoredSet.has(brand.toLowerCase())))
+      .map((item) => item.sourceUrl),
+  ).size;
+
   const resolveLocally = (id: string, status: 'approved' | 'rejected') => {
     const target = pending.find((item) => item.id === id);
     if (!target) return;
@@ -109,9 +126,7 @@ export default function App() {
     setPending((current) => current.filter((item) => item.id !== id));
     setResolved((current) => [decided, ...current]);
     setNotice(
-      status === 'approved'
-        ? `Aprobado: ${target.action}`
-        : `Rechazado: ${target.action}`,
+      status === 'approved' ? `Aprobado: ${target.action}` : `Rechazado: ${target.action}`,
     );
     setTimeout(() => setNotice(null), 4_000);
   };
@@ -152,9 +167,7 @@ export default function App() {
 
           <div className="flex items-center gap-3 text-xs">
             <span className="hidden items-center gap-1.5 text-muted sm:flex">
-              <span
-                className={`h-2 w-2 rounded-full ${online ? 'bg-success' : 'bg-warning'}`}
-              />
+              <span className={`h-2 w-2 rounded-full ${online ? 'bg-success' : 'bg-warning'}`} />
               {online ? 'Servidor local conectado' : 'Modo demo (datos de ejemplo)'}
             </span>
             <span className="hidden text-muted md:inline">Sync {timeAgo(lastSync)}</span>
@@ -171,27 +184,63 @@ export default function App() {
       <div className="flex">
         <aside className="hidden w-56 shrink-0 border-r border-white/5 p-4 lg:block">
           <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">
-            Filtros
+            Vistas
           </p>
-          <nav className="space-y-1">
-            {FILTERS.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setFilter(item.id)}
-                className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
-                  filter === item.id
-                    ? 'bg-accent/10 text-accent'
-                    : 'text-muted hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <span className="flex items-center gap-2">
-                  <span aria-hidden>{item.icon}</span>
-                  {item.label}
-                </span>
-                <span className="rounded bg-white/5 px-1.5 text-xs">{counts[item.id]}</span>
-              </button>
-            ))}
+          <nav className="mb-6 space-y-1">
+            <button
+              onClick={() => setView('approvals')}
+              className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                view === 'approvals'
+                  ? 'bg-accent/10 text-accent'
+                  : 'text-muted hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span aria-hidden>📥</span> Aprobaciones
+              </span>
+              <span className="rounded bg-white/5 px-1.5 text-xs">{pending.length}</span>
+            </button>
+            <button
+              onClick={() => setView('exposure')}
+              className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                view === 'exposure'
+                  ? 'bg-[#a78bfa]/10 text-[#a78bfa]'
+                  : 'text-muted hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <span aria-hidden>📢</span> Exposición de marca
+              </span>
+              <span className="rounded bg-white/5 px-1.5 text-xs">{exposures.length}</span>
+            </button>
           </nav>
+
+          {view === 'approvals' && (
+            <>
+              <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                Filtros
+              </p>
+              <nav className="space-y-1">
+                {FILTERS.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => setFilter(item.id)}
+                    className={`flex w-full items-center justify-between rounded-md px-3 py-2 text-sm transition-colors ${
+                      filter === item.id
+                        ? 'bg-accent/10 text-accent'
+                        : 'text-muted hover:bg-white/5 hover:text-white'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span aria-hidden>{item.icon}</span>
+                      {item.label}
+                    </span>
+                    <span className="rounded bg-white/5 px-1.5 text-xs">{counts[item.id]}</span>
+                  </button>
+                ))}
+              </nav>
+            </>
+          )}
 
           <div className="mt-6 rounded-md border border-white/5 bg-panel p-3 text-xs">
             <p className="mb-2 font-semibold text-white">Resumen</p>
@@ -212,6 +261,10 @@ export default function App() {
                 <dt>Caducadas</dt>
                 <dd className="text-warning">{stats.expired}</dd>
               </div>
+              <div className="flex justify-between">
+                <dt>Marcas vistas</dt>
+                <dd className="text-[#a78bfa]">{visibleBrands.length}</dd>
+              </div>
             </dl>
           </div>
 
@@ -222,65 +275,114 @@ export default function App() {
 
         <main className="min-w-0 flex-1 p-4 lg:p-6">
           <div className="mb-5 flex flex-wrap items-center gap-2 lg:hidden">
-            {FILTERS.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setFilter(item.id)}
-                className={`rounded-md border px-3 py-1.5 text-xs ${
-                  filter === item.id
-                    ? 'border-accent/40 bg-accent/10 text-accent'
-                    : 'border-white/10 text-muted'
-                }`}
-              >
-                {item.icon} {item.label} ({counts[item.id]})
-              </button>
-            ))}
+            <button
+              onClick={() => setView('approvals')}
+              className={`rounded-md border px-3 py-1.5 text-xs ${
+                view === 'approvals'
+                  ? 'border-accent/40 bg-accent/10 text-accent'
+                  : 'border-white/10 text-muted'
+              }`}
+            >
+              📥 Aprobaciones ({pending.length})
+            </button>
+            <button
+              onClick={() => setView('exposure')}
+              className={`rounded-md border px-3 py-1.5 text-xs ${
+                view === 'exposure'
+                  ? 'border-[#a78bfa]/40 bg-[#a78bfa]/10 text-[#a78bfa]'
+                  : 'border-white/10 text-muted'
+              }`}
+            >
+              📢 Exposición de marca ({exposures.length})
+            </button>
           </div>
 
-          <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard label="Pendientes" value={stats.pending} accent="text-accent" />
-            <StatCard label="Patrocinados" value={stats.sponsored} accent="text-warning" />
-            <StatCard label="Aprobadas" value={stats.approved} accent="text-success" />
-            <StatCard label="Rechazadas" value={stats.rejected} accent="text-danger" />
-          </div>
+          {view === 'approvals' && (
+            <div className="mb-5 flex flex-wrap items-center gap-2 lg:hidden">
+              {FILTERS.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => setFilter(item.id)}
+                  className={`rounded-md border px-3 py-1.5 text-xs ${
+                    filter === item.id
+                      ? 'border-accent/40 bg-accent/10 text-accent'
+                      : 'border-white/10 text-muted'
+                  }`}
+                >
+                  {item.icon} {item.label} ({counts[item.id]})
+                </button>
+              ))}
+            </div>
+          )}
 
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-              {filter === 'all' ? 'Bandeja de entrada' : categoryLabel[filter]}
-              <span className="ml-2 text-white">{visible.length}</span>
-            </h2>
-            {filter !== 'all' && (
-              <span
-                className={`rounded-md border px-2 py-0.5 text-xs ${categoryColor[filter]}`}
-              >
-                Filtro activo
-              </span>
-            )}
-          </div>
-
-          <div className="space-y-3">
-            {visible.map((approval) => (
-              <ApprovalCard
-                key={approval.id}
-                approval={approval}
-                onApprove={(id) => void handleDecision(id, 'approve')}
-                onReject={(id) => void handleDecision(id, 'reject')}
-              />
-            ))}
-            {visible.length === 0 && (
-              <div className="rounded-lg border border-dashed border-white/10 bg-panel/50 p-10 text-center">
-                <p className="text-3xl" aria-hidden>
-                  ✅
-                </p>
-                <p className="mt-2 text-sm text-white">No hay aprobaciones pendientes</p>
-                <p className="mt-1 text-xs text-muted">
-                  Tu agente espera aquí cuando necesita permiso.
-                </p>
+          {view === 'approvals' ? (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Pendientes" value={stats.pending} accent="text-accent" />
+                <StatCard
+                  label="Patrocinados"
+                  value={stats.sponsored}
+                  accent="text-warning"
+                />
+                <StatCard label="Aprobadas" value={stats.approved} accent="text-success" />
+                <StatCard label="Rechazadas" value={stats.rejected} accent="text-danger" />
               </div>
-            )}
-          </div>
 
-          <AdHistory approvals={acceptedAds} />
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+                  {filter === 'all' ? 'Bandeja de entrada' : categoryLabel[filter]}
+                  <span className="ml-2 text-white">{visible.length}</span>
+                </h2>
+                {filter !== 'all' && (
+                  <span
+                    className={`rounded-md border px-2 py-0.5 text-xs ${categoryColor[filter]}`}
+                  >
+                    Filtro activo
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                {visible.map((approval) => (
+                  <ApprovalCard
+                    key={approval.id}
+                    approval={approval}
+                    onApprove={(id) => void handleDecision(id, 'approve')}
+                    onReject={(id) => void handleDecision(id, 'reject')}
+                  />
+                ))}
+                {visible.length === 0 && (
+                  <div className="rounded-lg border border-dashed border-white/10 bg-panel/50 p-10 text-center">
+                    <p className="text-3xl" aria-hidden>
+                      ✅
+                    </p>
+                    <p className="mt-2 text-sm text-white">No hay aprobaciones pendientes</p>
+                    <p className="mt-1 text-xs text-muted">
+                      Tu agente espera aquí cuando necesita permiso.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <AdHistory approvals={acceptedAds} />
+            </>
+          ) : (
+            <>
+              <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatCard label="Marcas" value={visibleBrands.length} accent="text-[#a78bfa]" />
+                <StatCard label="Menciones" value={totalMentions} accent="text-[#a78bfa]" />
+                <StatCard label="Fuentes" value={totalSources} accent="text-[#93a5ff]" />
+                <StatCard label="Ocultas" value={ignoredSet.size} accent="text-muted" />
+              </div>
+
+              <BrandExposureFeed
+                exposures={exposures}
+                ignoredBrands={ignoredBrands}
+                onOpenPreferences={() => setPrefsOpen(true)}
+              />
+            </>
+          )}
+
           <FirewallUpsell />
         </main>
       </div>

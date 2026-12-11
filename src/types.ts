@@ -33,8 +33,27 @@ export interface Stats {
   sponsored: number;
 }
 
+/** Marca que el agente vio en el contexto, sin pedir una compra. */
+export interface BrandExposure {
+  id: string;
+  brands: string[];
+  sourceUrl: string;
+  timestamp: number;
+  agentId?: string;
+}
+
+/** Marca agrupada para el panel de transparencia. */
+export interface BrandStat {
+  brand: string;
+  count: number;
+  sources: string[];
+  lastSeen: number;
+}
+
 export interface AdPreferences {
   categories: string[];
   maxPerDay: number;
   blockedBrands: string[];
+  /** Marcas ocultas del panel "Exposición de marca". */
+  ignoredBrands: string[];
 }

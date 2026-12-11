@@ -14,8 +14,8 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import cors from 'cors';
 import express from 'express';
-import { mockPending, mockResolved } from '../src/data/mockApprovals.ts';
-import type { Approval, Stats } from '../src/types.ts';
+import { mockExposures, mockPending, mockResolved } from '../src/data/mockApprovals.ts';
+import type { Approval, BrandExposure, Stats } from '../src/types.ts';
 
 const requestedPort = Number(process.env.PORT);
 const PORT = Number.isInteger(requestedPort) && requestedPort > 0 ? requestedPort : 3002;
@@ -26,6 +26,8 @@ interface Bridge {
   submit(approval: unknown): Promise<string>;
   listPending(): Promise<Approval[]>;
   listResolved(): Promise<Approval[]>;
+  listExposures(): Promise<BrandExposure[]>;
+  logExposure(exposure: BrandExposure): void;
   approve(id: string): void;
   reject(id: string): void;
 }
@@ -62,6 +64,10 @@ async function loadSdkBridge(): Promise<Bridge | null> {
         }
       }
     }
+
+    if ((await inbox.listExposures()).length === 0) {
+      for (const item of mockExposures) inbox.logExposure(item);
+    }
     return inbox;
   } catch (error) {
     console.warn('[inbox-server] SDK no disponible, uso memoria:', (error as Error).message);
@@ -73,9 +79,16 @@ async function loadSdkBridge(): Promise<Bridge | null> {
 function memoryBridge(): Bridge {
   let pending: Approval[] = mockPending.map((item) => ({ ...item }));
   let resolved: Approval[] = mockResolved.map((item) => ({ ...item }));
+  let exposures: BrandExposure[] = mockExposures.map((item) => ({ ...item }));
 
   return {
     driver: 'memory',
+    async listExposures() {
+      return exposures;
+    },
+    logExposure(exposure: BrandExposure) {
+      exposures = [{ ...exposure, id: exposure.id ?? `exp_${Date.now()}` }, ...exposures];
+    },
     async submit(approval: unknown) {
       const record = approval as Approval;
       const id = record.id ?? `mem_${Date.now()}`;
@@ -131,6 +144,10 @@ async function main(): Promise<void> {
 
   app.get('/api/approvals/resolved', async (_request, response) => {
     response.json(await bridge.listResolved());
+  });
+
+  app.get('/api/exposures', async (_request, response) => {
+    response.json(await bridge.listExposures());
   });
 
   app.get('/api/stats', async (_request, response) => {
