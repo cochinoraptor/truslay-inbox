@@ -1,6 +1,6 @@
 import type { Category, Priority } from '../types';
 
-export type Lang = 'en' | 'es';
+export type Lang = 'en' | 'es' | 'fr' | 'gr';
 
 export interface Dictionary {
   langLabel: string;
@@ -147,6 +147,8 @@ export interface Dictionary {
 export const LANGS: { id: Lang; label: string; name: string; html: string; locale: string }[] = [
   { id: 'en', label: 'EN', name: 'English', html: 'en', locale: 'en-US' },
   { id: 'es', label: 'ES', name: 'Español', html: 'es', locale: 'es-ES' },
+  { id: 'fr', label: 'FR', name: 'Français', html: 'fr', locale: 'fr-FR' },
+  { id: 'gr', label: 'EL', name: 'Ελληνικά', html: 'el', locale: 'el-GR' },
 ];
 
 const en: Dictionary = {
@@ -577,4 +579,449 @@ const es: Dictionary = {
   },
 };
 
-export const dictionaries: Record<Lang, Dictionary> = { en, es };
+const fr: Dictionary = {
+  langLabel: 'Langue',
+  tagline: 'Approbations des agents · 100 % gratuit et local',
+  serverOnline: 'Serveur local connecté',
+  demoMode: 'Mode démo (données d’exemple)',
+  sync: 'Sync',
+  preferences: 'Préférences',
+
+  views: 'Vues',
+  approvals: 'Approbations',
+  brandExposure: 'Exposition des marques',
+  filters: 'Filtres',
+  all: 'Toutes',
+  summary: 'Résumé',
+  signatureNote:
+    'Chaque décision est signée en SHA-256 sur votre machine. Pas de compte, pas de facturation.',
+  howItWorks: 'Comment ça marche',
+
+  stats: {
+    pending: 'En attente',
+    sponsored: 'Sponsorisées',
+    approved: 'Approuvées',
+    rejected: 'Refusées',
+    expired: 'Expirées',
+    brandsSeen: 'Marques vues',
+    brands: 'Marques',
+    mentions: 'Mentions',
+    sources: 'Sources',
+    hidden: 'Masquées',
+  },
+
+  category: {
+    cost: 'Coût',
+    sponsored: 'Sponsorisé',
+    security: 'Sécurité',
+    rbac: 'RBAC',
+    risk: 'Risque',
+  },
+  priority: {
+    low: 'Basse',
+    medium: 'Moyenne',
+    high: 'Haute',
+    critical: 'Critique',
+  },
+
+  inbox: 'Boîte de réception',
+  activeFilter: 'Filtre actif',
+  emptyApprovalsTitle: 'Aucune approbation en attente',
+  emptyApprovalsBody: 'Votre agent attend ici quand il a besoin d’une autorisation.',
+
+  received: 'Reçu',
+  agent: 'Agent',
+  categoryLabel: 'Catégorie',
+  id: 'ID',
+  detail: 'Détails',
+  approve: 'Approuver',
+  reject: 'Refuser',
+
+  notices: {
+    approved: 'Approuvé : {action}',
+    rejected: 'Refusé : {action}',
+    preferencesSaved: 'Préférences publicitaires enregistrées',
+  },
+
+  sponsoredBadge: 'SPONSORISÉ',
+  advertiser: 'Annonceur',
+  noData: 'Aucune donnée',
+  publishedIn: 'Publié sur',
+  unknownDomain: 'domaine inconnu',
+  score: 'Score',
+  signals: 'Signaux',
+  viewOffer: 'Voir l’offre complète',
+  acceptAndRun: 'Accepter et exécuter',
+
+  adHistory: {
+    title: 'Publicité acceptée',
+    history: 'Historique',
+    empty:
+      'Vous n’avez encore accepté aucune publicité. Quand vous acceptez une offre, elle apparaît ici avec son hash de décision.',
+    advertiser: 'Annonceur',
+  },
+
+  preferencesModal: {
+    title: 'Préférences publicitaires',
+    intro: 'Elles sont enregistrées dans ce navigateur uniquement. Rien ne quitte votre machine.',
+    close: 'Fermer',
+    allowedCategories: 'Catégories autorisées',
+    adCategories: {
+      Viajes: 'Voyages',
+      Tecnología: 'Technologie',
+      Finanzas: 'Finance',
+      Salud: 'Santé',
+      Educación: 'Éducation',
+      Compras: 'Achats',
+      Automoción: 'Automobile',
+    },
+    maxPerDay: 'Maximum de publicités par jour',
+    blockedBrands: 'Marques bloquées',
+    blockedPlaceholder: 'ex. Nordica VPN',
+    add: 'Ajouter',
+    removeBrand: 'Retirer {brand}',
+    noneBlocked: 'Aucune marque bloquée.',
+    ignoredBrands: 'Marques à ignorer',
+    ignoredHelp:
+      'Elles sont masquées du panneau « Exposition des marques ». Plus tard, elles bloqueront aussi leur contexte.',
+    ignoredPlaceholder: 'ex. Nike',
+    noneIgnored: 'Aucune marque ignorée.',
+    cancel: 'Annuler',
+    save: 'Enregistrer les préférences',
+  },
+
+  exposure: {
+    title: 'Exposition des marques',
+    subtitle:
+      'Marques que l’agent a vues sans rien acheter. Elles ne bloquent pas l’agent : elles sont seulement enregistrées.',
+    badge: '{brands} marques · {mentions} mentions',
+    preferences: 'Préférences',
+    emptyTitle: 'Aucune exposition de marque pour le moment',
+    emptyBody:
+      'Quand un agent lit du contenu avec un contexte de marque, il apparaît ici.',
+    mentions: 'mentions',
+    lastSeen: 'dernière {time}',
+    hidden: '{count} {brands} par vos préférences.',
+  },
+
+  how: {
+    title: 'Comment fonctionne Truslay',
+    subtitle: 'D’abord ce que vous avez déjà gratuitement. Ensuite ce que l’upgrade apporte.',
+    close: 'Fermer',
+    freeTitle: 'Ce que vous avez maintenant (Gratuit)',
+    active: 'Actif',
+    paidTitle: 'Avec l’upgrade Firewall (Bientôt)',
+    inProgress: 'En préparation',
+    paidIntro:
+      'Le même Truslay que vous utilisez déjà, avec un journal permanent et du contrôle pour les équipes.',
+    free: [
+      {
+        emoji: '🌉',
+        title: 'Le Gardien universel',
+        body: 'Les agents IA parcourent internet à la vitesse de la lumière, mais agissent parfois sans surveillance. Truslay agit comme un traducteur de confiance : votre agent travaille vite, mais il s’arrête pour vous demander quand quelque chose d’important arrive (un coût, un achat ou une publicité cachée).',
+      },
+      {
+        emoji: '🌐',
+        title: 'Pour les sites web',
+        body: 'Si vous possédez un site web, Truslay vous aide à filtrer les bots malveillants qui tentent de voler du contenu ou de saturer vos formulaires.',
+        bullets: [
+          'Formulaires propres : nous détectons et bloquons les envois automatiques de bots.',
+          'Contenu sûr : nous veillons à ce que les agents qui lisent votre site respectent vos règles de confidentialité et d’usage.',
+        ],
+      },
+      {
+        emoji: '🤖',
+        title: 'Pour votre agent personnel',
+        body: 'Si vous utilisez des agents IA pour travailler, Truslay les protège des dangers du web :',
+        bullets: [
+          'Contrôle des dépenses : nous empêchons votre agent de dépenser plus de crédits ou d’argent que vous ne l’avez autorisé.',
+          'Détection de publicité cachée : nous repérons quand un site tente de « soudoyer » votre agent avec du contenu sponsorisé déguisé.',
+          'Transparence des marques : nous montrons quelles marques tentent d’influencer les réponses de votre IA, pour que vous décidiez de les voir ou de les ignorer.',
+        ],
+      },
+    ],
+    paid: [
+      {
+        emoji: '🤖',
+        title: 'Votre agent personnel avec une preuve immuable',
+        body: 'Chaque décision est enregistrée comme une preuve vérifiable et inaltérable. Personne ne peut nier ce que vous avez approuvé. Idéal pour les litiges, les audits internes ou la tranquillité d’un journal permanent.',
+      },
+      {
+        emoji: '🌐',
+        title: 'Votre site web avec certification de conformité',
+        body: 'Montrez aux clients, partenaires et régulateurs que votre site respecte les normes internationales de sécurité et de confidentialité (SOX, GDPR, Dubai AI Sandbox). Obtenez un certificat vérifiable à afficher sur votre site.',
+      },
+      {
+        emoji: '🏢',
+        title: 'Agents d’entreprise',
+        body: 'Pour les entreprises qui exploitent plusieurs agents IA :',
+        bullets: [
+          'Coordination : gérez des centaines d’agents en parallèle sans perdre le contrôle.',
+          'Permissions par rôle : définissez qui (ou quel agent) peut faire quoi. Un agent d’achat ne touche pas au code ; un agent de code n’approuve pas les paiements.',
+          'Audit en temps réel : votre équipe de conformité voit en direct ce que font tous les agents.',
+          'Intégration à vos systèmes : connectez Truslay à vos outils de sécurité existants (SIEM, Splunk, Datadog).',
+        ],
+      },
+    ],
+    ctaTitle: 'Prêt pour le niveau suivant ?',
+    ctaBody:
+      'La boîte de réception reste gratuite. Le Console ajoute le journal et le contrôle pour votre équipe.',
+    upgrade: 'Upgrade to Firewall',
+    comingSoon: 'Coming Soon — Audit in Progress',
+  },
+
+  upsell: {
+    title: 'Débloquez toute la puissance de Truslay',
+    badge: 'Console',
+    body: 'La boîte de réception est gratuite et locale. Le Console ajoute la preuve cryptographique, la conformité et l’exploitation pour les équipes.',
+    features: [
+      { title: 'ApprovalProof on Sui Blockchain', detail: 'Journal d’audit immuable' },
+      { title: 'Compliance', detail: 'SOX, GDPR, Dubai AI Sandbox' },
+      { title: 'Multi-agent Swarm Coordination', detail: 'Beaucoup d’agents, une politique' },
+      { title: 'SIEM Integration', detail: 'Splunk, Datadog' },
+      { title: 'SLA 99.9%', detail: 'Garantie de disponibilité' },
+    ],
+    upgrade: 'Upgrade to Firewall',
+    comingSoon: 'Coming Soon — Audit in Progress',
+    footnote:
+      'La boîte de réception reste gratuite. Le Console est un autre produit et demande une clé d’API.',
+  },
+
+  time: {
+    now: 'à l’instant',
+    minutes: 'il y a {n} min',
+    hours: 'il y a {n} h',
+    days: 'il y a {n} j',
+    mentionOne: 'mention',
+    mentionMany: 'mentions',
+    brandOne: 'marque',
+    brandMany: 'marques',
+    hiddenOne: 'marque masquée',
+    hiddenMany: 'marques masquées',
+  },
+};
+
+const gr: Dictionary = {
+  langLabel: 'Γλώσσα',
+  tagline: 'Εγκρίσεις πρακτόρων · 100% δωρεάν και τοπικά',
+  serverOnline: 'Ο τοπικός διακομιστής συνδέθηκε',
+  demoMode: 'Λειτουργία επίδειξης (δείγμα δεδομένων)',
+  sync: 'Συγχρονισμός',
+  preferences: 'Ρυθμίσεις',
+
+  views: 'Προβολές',
+  approvals: 'Εγκρίσεις',
+  brandExposure: 'Έκθεση επωνυμιών',
+  filters: 'Φίλτρα',
+  all: 'Όλα',
+  summary: 'Σύνοψη',
+  signatureNote:
+    'Κάθε απόφαση υπογράφεται με SHA-256 στον υπολογιστή σας. Χωρίς λογαριασμούς, χωρίς χρεώσεις.',
+  howItWorks: 'Πώς λειτουργεί',
+
+  stats: {
+    pending: 'Σε αναμονή',
+    sponsored: 'Χορηγούμενα',
+    approved: 'Εγκρίθηκαν',
+    rejected: 'Απορρίφθηκαν',
+    expired: 'Έληξαν',
+    brandsSeen: 'Επωνυμίες που είδε',
+    brands: 'Επωνυμίες',
+    mentions: 'Αναφορές',
+    sources: 'Πηγές',
+    hidden: 'Κρυφές',
+  },
+
+  category: {
+    cost: 'Κόστος',
+    sponsored: 'Χορηγούμενο',
+    security: 'Ασφάλεια',
+    rbac: 'RBAC',
+    risk: 'Κίνδυνος',
+  },
+  priority: {
+    low: 'Χαμηλή',
+    medium: 'Μέτρια',
+    high: 'Υψηλή',
+    critical: 'Κρίσιμη',
+  },
+
+  inbox: 'Εισερχόμενα',
+  activeFilter: 'Ενεργό φίλτρο',
+  emptyApprovalsTitle: 'Δεν υπάρχουν εκκρεμείς εγκρίσεις',
+  emptyApprovalsBody: 'Ο πράκτοράς σας περιμένει εδώ όταν χρειάζεται άδεια.',
+
+  received: 'Ελήφθη',
+  agent: 'Πράκτορας',
+  categoryLabel: 'Κατηγορία',
+  id: 'ID',
+  detail: 'Λεπτομέρειες',
+  approve: 'Έγκριση',
+  reject: 'Απόρριψη',
+
+  notices: {
+    approved: 'Εγκρίθηκε: {action}',
+    rejected: 'Απορρίφθηκε: {action}',
+    preferencesSaved: 'Οι προτιμήσεις διαφημίσεων αποθηκεύτηκαν',
+  },
+
+  sponsoredBadge: 'ΧΟΡΗΓΟΥΜΕΝΟ',
+  advertiser: 'Διαφημιζόμενος',
+  noData: 'Χωρίς δεδομένα',
+  publishedIn: 'Δημοσιεύτηκε στο',
+  unknownDomain: 'άγνωστος τομέας',
+  score: 'Βαθμολογία',
+  signals: 'Σήματα',
+  viewOffer: 'Δείτε την πλήρη προσφορά',
+  acceptAndRun: 'Αποδοχή και εκτέλεση',
+
+  adHistory: {
+    title: 'Αποδεκτή διαφήμιση',
+    history: 'Ιστορικό',
+    empty:
+      'Δεν έχετε αποδεχτεί διαφήμιση ακόμη. Όταν αποδεχτείτε μια προσφορά, θα εμφανιστεί εδώ με το hash της απόφασης.',
+    advertiser: 'Διαφημιζόμενος',
+  },
+
+  preferencesModal: {
+    title: 'Προτιμήσεις διαφημίσεων',
+    intro:
+      'Αποθηκεύονται μόνο σε αυτό το πρόγραμμα περιήγησης. Τίποτα δεν φεύγει από τον υπολογιστή σας.',
+    close: 'Κλείσιμο',
+    allowedCategories: 'Επιτρεπόμενες κατηγορίες',
+    adCategories: {
+      Viajes: 'Ταξίδια',
+      Tecnología: 'Τεχνολογία',
+      Finanzas: 'Οικονομικά',
+      Salud: 'Υγεία',
+      Educación: 'Εκπαίδευση',
+      Compras: 'Αγορές',
+      Automoción: 'Αυτοκίνηση',
+    },
+    maxPerDay: 'Μέγιστος αριθμός διαφημίσεων την ημέρα',
+    blockedBrands: 'Αποκλεισμένες επωνυμίες',
+    blockedPlaceholder: 'π.χ. Nordica VPN',
+    add: 'Προσθήκη',
+    removeBrand: 'Αφαίρεση {brand}',
+    noneBlocked: 'Καμία αποκλεισμένη επωνυμία.',
+    ignoredBrands: 'Επωνυμίες που θέλω να αγνοώ',
+    ignoredHelp:
+      'Κρύβονται από τον πίνακα «Έκθεση επωνυμιών». Στο μέλλον θα αποκλείουν και το περιεχόμενό τους.',
+    ignoredPlaceholder: 'π.χ. Nike',
+    noneIgnored: 'Καμία επωνυμία σε αγνόηση.',
+    cancel: 'Άκυρο',
+    save: 'Αποθήκευση προτιμήσεων',
+  },
+
+  exposure: {
+    title: 'Έκθεση επωνυμιών',
+    subtitle:
+      'Επωνυμίες που είδε ο πράκτορας χωρίς αγορά. Δεν μπλοκάρουν τον πράκτορα: απλώς καταγράφονται.',
+    badge: '{brands} επωνυμίες · {mentions} αναφορές',
+    preferences: 'Ρυθμίσεις',
+    emptyTitle: 'Δεν υπάρχει έκθεση επωνυμιών ακόμη',
+    emptyBody:
+      'Όταν ένας πράκτορας διαβάσει περιεχόμενο με επωνυμία, θα εμφανιστεί εδώ.',
+    mentions: 'αναφορές',
+    lastSeen: 'τελευταία {time}',
+    hidden: '{count} {brands} από τις προτιμήσεις σας.',
+  },
+
+  how: {
+    title: 'Πώς λειτουργεί το Truslay',
+    subtitle: 'Πρώτα ό,τι έχετε δωρεάν. Μετά ό,τι έρχεται με το upgrade.',
+    close: 'Κλείσιμο',
+    freeTitle: 'Ό,τι έχετε τώρα (Δωρεάν)',
+    active: 'Ενεργό',
+    paidTitle: 'Με το upgrade στο Firewall (Έρχεται)',
+    inProgress: 'Σε προετοιμασία',
+    paidIntro:
+      'Το ίδιο Truslay που χρησιμοποιείτε, με μόνιμο αρχείο και έλεγχο για ομάδες.',
+    free: [
+      {
+        emoji: '🌉',
+        title: 'Ο Παγκόσμιος Φύλακας',
+        body: 'Οι πράκτορες AI περιηγούνται στο διαδίκτυο με ταχύτητα φωτός, αλλά μερικές φορές ενεργούν χωρίς επίβλεψη. Το Truslay λειτουργεί ως αξιόπιστος μεταφραστής: ο πράκτοράς σας δουλεύει γρήγορα, αλλά σταματά να σας ρωτήσει όταν κάτι σημαντικό συμβεί (ένα κόστος, μια αγορά ή κρυφή διαφήμιση).',
+      },
+      {
+        emoji: '🌐',
+        title: 'Για Ιστότοπους',
+        body: 'Αν έχετε ιστότοπο, το Truslay σας βοηθά να φιλτράρετε κακόβουλα bots που προσπαθούν να κλέψουν περιεχόμενο ή να γεμίσουν τις φόρμες σας.',
+        bullets: [
+          'Καθαρές φόρμες: εντοπίζουμε και μπλοκάρουμε αυτόματες υποβολές bot.',
+          'Ασφαλές περιεχόμενο: διασφαλίζουμε ότι οι πράκτορες που διαβάζουν τον ιστότοπό σας σέβονται τους κανόνες ιδιωτικότητας και χρήσης σας.',
+        ],
+      },
+      {
+        emoji: '🤖',
+        title: 'Για τον Προσωπικό σας Πράκτορα',
+        body: 'Αν χρησιμοποιείτε πράκτορες AI για δουλειά, το Truslay τους προστατεύει από τους κινδύνους του διαδικτύου:',
+        bullets: [
+          'Έλεγχος εξόδων: εμποδίζουμε τον πράκτορα να ξοδέψει περισσότερα credits ή χρήματα από όσα επιτρέψατε.',
+          'Εντοπισμός κρυφής διαφήμισης: βλέπουμε όταν ένας ιστότοπος προσπαθεί να «δωροδοκήσει» τον πράκτορα με συγκαλυμμένο χορηγούμενο περιεχόμενο.',
+          'Διαφάνεια επωνυμίας: σας δείχνουμε ποιες επωνυμίες προσπαθούν να επηρεάσουν τις απαντήσεις της AI, ώστε να επιλέξετε αν θα τις βλέπετε ή θα τις αγνοείτε.',
+        ],
+      },
+    ],
+    paid: [
+      {
+        emoji: '🤖',
+        title: 'Ο Προσωπικός σας Πράκτορας με Αμετάβλητο Αρχείο',
+        body: 'Κάθε απόφαση καταγράφεται ως επαληθεύσιμη και αμετάβλητη απόδειξη. Κανείς δεν μπορεί να αρνηθεί τι εγκρίνατε. Ιδανικό για διαφορές, εσωτερικούς ελέγχους ή την ηρεμία ενός μόνιμου αρχείου.',
+      },
+      {
+        emoji: '🌐',
+        title: 'Ο Ιστότοπός σας με Πιστοποίηση Συμμόρφωσης',
+        body: 'Δείξτε σε πελάτες, συνεργάτες και ρυθμιστές ότι ο ιστότοπός σας πληροί διεθνή πρότυπα ασφάλειας και ιδιωτικότητας (SOX, GDPR, Dubai AI Sandbox). Αποκτήστε επαληθεύσιμο πιστοποιητικό που μπορείτε να δείξετε στον ιστότοπό σας.',
+      },
+      {
+        emoji: '🏢',
+        title: 'Επιχειρηματικοί Πράκτορες',
+        body: 'Για εταιρείες που λειτουργούν πολλούς πράκτορες AI:',
+        bullets: [
+          'Συντονισμός: διαχειριστείτε εκατοντάδες πράκτορες παράλληλα χωρίς να χάσετε τον έλεγχο.',
+          'Δικαιώματα ανά ρόλο: ορίστε ποιος (ή ποιος πράκτορας) κάνει τι. Ένας πράκτορας αγορών δεν αγγίζει κώδικα· ένας πράκτορας κώδικα δεν εγκρίνει πληρωμές.',
+          'Έλεγχος σε πραγματικό χρόνο: η ομάδα συμμόρφωσης βλέπει ζωντανά τι κάνουν όλοι οι πράκτορες.',
+          'Ενσωμάτωση με τα συστήματά σας: συνδέστε το Truslay με τα υπάρχοντα εργαλεία ασφάλειας (SIEM, Splunk, Datadog).',
+        ],
+      },
+    ],
+    ctaTitle: 'Έτοιμοι για το επόμενο επίπεδο;',
+    ctaBody:
+      'Τα εισερχόμενα μένουν δωρεάν. Το Console προσθέτει το αρχείο και τον έλεγχο για την ομάδα σας.',
+    upgrade: 'Upgrade to Firewall',
+    comingSoon: 'Coming Soon — Audit in Progress',
+  },
+
+  upsell: {
+    title: 'Ξεκλειδώστε όλη τη δύναμη του Truslay',
+    badge: 'Console',
+    body: 'Τα εισερχόμενα είναι δωρεάν και τοπικά. Το Console προσθέτει κρυπτογραφική απόδειξη, συμμόρφωση και λειτουργία για ομάδες.',
+    features: [
+      { title: 'ApprovalProof on Sui Blockchain', detail: 'Αμετάβλητο αρχείο ελέγχου' },
+      { title: 'Compliance', detail: 'SOX, GDPR, Dubai AI Sandbox' },
+      { title: 'Multi-agent Swarm Coordination', detail: 'Πολλοί πράκτορες, μία πολιτική' },
+      { title: 'SIEM Integration', detail: 'Splunk, Datadog' },
+      { title: 'SLA 99.9%', detail: 'Εγγύηση διαθεσιμότητας' },
+    ],
+    upgrade: 'Upgrade to Firewall',
+    comingSoon: 'Coming Soon — Audit in Progress',
+    footnote:
+      'Τα εισερχόμενα μένουν δωρεάν. Το Console είναι άλλο προϊόν και ζητά κλειδί API.',
+  },
+
+  time: {
+    now: 'μόλις τώρα',
+    minutes: 'πριν {n} λεπ',
+    hours: 'πριν {n} ώρ',
+    days: 'πριν {n} ημ',
+    mentionOne: 'αναφορά',
+    mentionMany: 'αναφορές',
+    brandOne: 'επωνυμία',
+    brandMany: 'επωνυμίες',
+    hiddenOne: 'κρυφή επωνυμία',
+    hiddenMany: 'κρυφές επωνυμίες',
+  },
+};
+
+export const dictionaries: Record<Lang, Dictionary> = { en, es, fr, gr };

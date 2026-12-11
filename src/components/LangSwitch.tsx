@@ -24,7 +24,7 @@ export function LangSwitch() {
             title={item.name}
             aria-pressed={active}
             onClick={() => setLang(item.id)}
-            className={`inline-flex min-h-8 min-w-9 items-center justify-center rounded-md border px-2 text-[11px] font-semibold tracking-[0.14em] transition-colors ${
+            className={`inline-flex min-h-8 min-w-7 items-center justify-center rounded-md border px-1 text-[10px] font-semibold tracking-[0.1em] transition-colors sm:min-w-9 sm:px-2 sm:text-[11px] sm:tracking-[0.14em] ${
               active
                 ? 'border-[#00e5ff] bg-[#00e5ff] text-black'
                 : 'border-[#00e5ff]/40 bg-transparent text-[#00e5ff] hover:bg-[#00e5ff]/10'

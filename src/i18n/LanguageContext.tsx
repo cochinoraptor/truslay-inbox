@@ -20,7 +20,8 @@ const LanguageContext = createContext<LanguageValue | null>(null);
 /** Misma clave que usa el landing para la elección del visitante. */
 const STORAGE_KEY = 'truslay-lang';
 
-const isLang = (value: unknown): value is Lang => value === 'en' || value === 'es';
+const isLang = (value: unknown): value is Lang =>
+  typeof value === 'string' && value in dictionaries;
 
 /** Elección guardada, después el idioma del navegador, después español. */
 export function detectLang(): Lang {
@@ -33,7 +34,9 @@ export function detectLang(): Lang {
   }
   for (const tag of navigator.languages ?? [navigator.language]) {
     const base = tag.toLowerCase().split('-')[0];
-    if (isLang(base)) return base;
+    // El navegador usa `el` para griego; la URL y la clave guardada usan `gr`.
+    const id = base === 'el' ? 'gr' : base;
+    if (isLang(id)) return id;
   }
   return 'es';
 }

@@ -164,8 +164,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-navy text-white">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-navy/80 backdrop-blur-md">
-        <div className="flex min-h-16 items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 lg:px-6">
+          <div className="flex min-w-[150px] flex-1 items-center gap-3">
             <TruslayMark className="h-9 w-9 shrink-0" title="Truslay" />
             <div className="min-w-0">
               <h1 className="truncate text-xs font-semibold uppercase tracking-[0.06em] text-white sm:text-lg sm:tracking-[0.16em]">
@@ -175,7 +175,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 text-xs sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-2 text-xs sm:gap-3">
             <span className="hidden items-center gap-1.5 whitespace-nowrap text-muted xl:flex">
               <span className={`h-2 w-2 rounded-full ${online ? 'bg-success' : 'bg-warning'}`} />
               {online ? t.serverOnline : t.demoMode}
