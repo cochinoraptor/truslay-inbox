@@ -109,11 +109,11 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
                 </span>
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-2 pl-12">
+              <div className="mt-2 flex flex-wrap gap-2 pl-0 sm:pl-12">
                 {item.sources.slice(0, 4).map((source) => (
                   <span
                     key={source}
-                    className="rounded-md bg-navy/60 px-2 py-0.5 font-mono text-xs text-muted"
+                    className="max-w-full truncate rounded-md bg-navy/60 px-2 py-0.5 font-mono text-xs text-muted"
                     title={source}
                   >
                     {source.replace(/^https?:\/\//, '')}

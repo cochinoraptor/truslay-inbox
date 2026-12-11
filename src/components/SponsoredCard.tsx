@@ -28,8 +28,8 @@ export function SponsoredCard({ approval, onApprove, onReject }: Props) {
       </div>
 
       <div className="p-4">
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm text-muted">
+        <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted">
             <span className="text-xl" aria-hidden>
               {agentEmoji(approval.agentId)}
             </span>
@@ -37,7 +37,7 @@ export function SponsoredCard({ approval, onApprove, onReject }: Props) {
             <span>·</span>
             <span>{timeAgo(approval.createdAt)}</span>
           </div>
-          <span className="flex items-center gap-1.5 text-xs text-muted">
+          <span className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">
             <span className={`h-2 w-2 rounded-full ${priorityDot[approval.priority] ?? 'bg-muted'}`} />
             {priorityLabel[approval.priority]}
           </span>

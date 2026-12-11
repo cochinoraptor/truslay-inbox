@@ -70,6 +70,11 @@ The server listens on `127.0.0.1` only. It makes no external network calls.
 The only file it writes is the local inbox file. The UI shows sample data until
 the SDK store has data.
 
+## Two tiers
+
+This app is the free tier. The paid Console is a separate product. See
+[ARCHITECTURE.md](ARCHITECTURE.md) for the model and the rules.
+
 ## License
 
 Proprietary. Copyright (c) 2026 Truslay. All rights reserved. See

@@ -9,6 +9,8 @@ import {
 } from './components/AdPreferences';
 import { BrandExposureFeed, groupByBrand } from './components/BrandExposureFeed';
 import { FirewallUpsell } from './components/FirewallUpsell';
+import { HowItWorks } from './components/HowItWorks';
+import { TruslayMark } from './components/TruslayMark';
 import { decide, fetchSnapshot } from './lib/api';
 import { mockExposures, mockPending, mockResolved } from './data/mockApprovals';
 import { categoryColor, categoryLabel, timeAgo } from './lib/format';
@@ -48,6 +50,7 @@ export default function App() {
   const [lastSync, setLastSync] = useState<number>(Date.now());
   const [preferences, setPreferences] = useState<AdPreferences>(loadPreferences);
   const [prefsOpen, setPrefsOpen] = useState(false);
+  const [howOpen, setHowOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -153,36 +156,42 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-navy text-white">
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-navy/95 backdrop-blur">
-        <div className="flex h-16 items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl" aria-hidden>
-              🛡️
-            </span>
-            <div>
-              <h1 className="text-lg font-semibold tracking-wide text-accent">TRUSLAY INBOX</h1>
-              <p className="text-xs text-muted">Aprobaciones de agentes · 100% gratis y local</p>
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-navy/80 backdrop-blur-md">
+        <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 lg:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <TruslayMark className="h-9 w-9 shrink-0" title="Truslay" />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold uppercase tracking-[0.16em] text-white sm:text-lg">
+                Truslay <span className="text-accent">Inbox</span>
+              </h1>
+              <p className="hidden truncate text-[11px] text-muted sm:block">
+                Aprobaciones de agentes · 100% gratis y local
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <span className="hidden items-center gap-1.5 text-muted sm:flex">
+          <div className="flex shrink-0 items-center gap-3 text-xs">
+            <span className="hidden items-center gap-1.5 whitespace-nowrap text-muted xl:flex">
               <span className={`h-2 w-2 rounded-full ${online ? 'bg-success' : 'bg-warning'}`} />
               {online ? 'Servidor local conectado' : 'Modo demo (datos de ejemplo)'}
             </span>
-            <span className="hidden text-muted md:inline">Sync {timeAgo(lastSync)}</span>
+            <span className="hidden whitespace-nowrap text-muted 2xl:inline">
+              Sync {timeAgo(lastSync)}
+            </span>
             <button
               onClick={() => setPrefsOpen(true)}
-              className="flex items-center gap-1.5 rounded-md border border-white/10 px-3 py-1.5 text-sm text-white hover:border-accent/40 hover:text-accent"
+              aria-label="Preferencias"
+              className="flex whitespace-nowrap items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-sm text-white transition-colors hover:border-accent/40 hover:text-accent"
             >
-              <SettingsIcon size={14} /> Preferencias
+              <SettingsIcon size={14} />
+              <span className="hidden sm:inline">Preferencias</span>
             </button>
           </div>
         </div>
       </header>
 
       <div className="flex">
-        <aside className="hidden w-56 shrink-0 border-r border-white/5 p-4 lg:block">
+        <aside className="hidden w-60 shrink-0 border-r border-white/5 p-4 lg:block">
           <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">
             Vistas
           </p>
@@ -271,6 +280,16 @@ export default function App() {
           <p className="mt-6 px-2 text-xs leading-relaxed text-muted/70">
             Cada decisión se firma con SHA-256 en tu equipo. No hay cuentas ni facturación.
           </p>
+
+          <button
+            onClick={() => setHowOpen(true)}
+            className="mt-4 flex w-full items-center justify-between rounded-md border border-white/10 px-3 py-2 text-sm text-muted transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            <span className="flex items-center gap-2">
+              <span aria-hidden>❓</span> Cómo funciona
+            </span>
+            <span aria-hidden>→</span>
+          </button>
         </aside>
 
         <main className="min-w-0 flex-1 p-4 lg:p-6">
@@ -294,6 +313,12 @@ export default function App() {
               }`}
             >
               📢 Exposición de marca ({exposures.length})
+            </button>
+            <button
+              onClick={() => setHowOpen(true)}
+              className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-accent"
+            >
+              ❓ Cómo funciona
             </button>
           </div>
 
@@ -386,6 +411,8 @@ export default function App() {
           <FirewallUpsell />
         </main>
       </div>
+
+      <HowItWorks open={howOpen} onClose={() => setHowOpen(false)} />
 
       <AdPreferencesModal
         open={prefsOpen}

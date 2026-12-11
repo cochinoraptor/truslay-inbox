@@ -26,8 +26,8 @@ export function ApprovalCard({ approval, onApprove, onReject }: Props) {
 
   return (
     <article className="rounded-lg border border-white/5 bg-panel p-4 transition-colors hover:border-accent/20">
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2 text-sm">
+      <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
           <span className="text-xl" aria-hidden>
             {agentEmoji(approval.agentId)}
           </span>
@@ -35,7 +35,7 @@ export function ApprovalCard({ approval, onApprove, onReject }: Props) {
           <span className="text-muted">·</span>
           <span className="text-muted">{timeAgo(approval.createdAt)}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
           <span
             className={`rounded-md border px-2 py-0.5 text-xs ${priorityColor[approval.priority]}`}
           >

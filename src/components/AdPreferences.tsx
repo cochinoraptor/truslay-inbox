@@ -112,7 +112,7 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-lg border border-accent/20 bg-panel p-6 shadow-2xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-accent/20 bg-panel p-5 shadow-2xl sm:p-6">
         <div className="mb-5 flex items-start justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">⚙️ Preferencias de publicidad</h2>
