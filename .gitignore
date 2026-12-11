@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Local inbox data (SQLite or JSON journal)
+.truslay-inbox*
+.truslay/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
