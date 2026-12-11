@@ -6,6 +6,12 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
+
+# Optional: set the inbox API at build time (Vite inlines it into the bundle).
+# Leave empty to fall back to http://localhost:3002/api.
+ARG VITE_API_BASE=
+ENV VITE_API_BASE=$VITE_API_BASE
+
 RUN npm run build
 
 # Stage 2: serve the build with nginx

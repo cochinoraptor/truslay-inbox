@@ -1,6 +1,6 @@
 import type { Approval, BrandExposure, Stats } from '../types';
 
-export const API_BASE = 'http://localhost:3002/api';
+export const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3002/api';
 
 export interface Snapshot {
   pending: Approval[];
