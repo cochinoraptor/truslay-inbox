@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.gitignore
+.vscode
+.idea
+*.md
+.truslay*
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+Dockerfile
+.dockerignore
+npm-debug.log*
