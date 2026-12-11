@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import type { Approval } from '../types';
 import { SponsoredCard } from './SponsoredCard';
+import { useI18n } from '../i18n/LanguageContext';
 import {
   agentEmoji,
   categoryColor,
-  categoryLabel,
   formatTime,
   priorityColor,
-  priorityLabel,
   timeAgo,
 } from '../lib/format';
 
@@ -18,6 +17,7 @@ interface Props {
 }
 
 export function ApprovalCard({ approval, onApprove, onReject }: Props) {
+  const { lang, t } = useI18n();
   const [showDetail, setShowDetail] = useState(false);
 
   if (approval.category === 'sponsored') {
@@ -33,18 +33,18 @@ export function ApprovalCard({ approval, onApprove, onReject }: Props) {
           </span>
           <span className="font-medium text-white">{approval.agentName}</span>
           <span className="text-muted">·</span>
-          <span className="text-muted">{timeAgo(approval.createdAt)}</span>
+          <span className="text-muted">{timeAgo(approval.createdAt, t)}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-1.5">
           <span
             className={`rounded-md border px-2 py-0.5 text-xs ${priorityColor[approval.priority]}`}
           >
-            {priorityLabel[approval.priority]}
+            {t.priority[approval.priority]}
           </span>
           <span
             className={`rounded-md border px-2 py-0.5 text-xs ${categoryColor[approval.category]}`}
           >
-            {categoryLabel[approval.category]}
+            {t.category[approval.category]}
           </span>
         </div>
       </div>
@@ -53,11 +53,11 @@ export function ApprovalCard({ approval, onApprove, onReject }: Props) {
 
       {showDetail && (
         <dl className="mb-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-md border border-white/5 bg-navy/50 p-3 text-xs">
-          <dt className="text-muted">Recibido</dt>
-          <dd className="text-white">{formatTime(approval.createdAt)}</dd>
-          <dt className="text-muted">Agente</dt>
+          <dt className="text-muted">{t.received}</dt>
+          <dd className="text-white">{formatTime(approval.createdAt, lang)}</dd>
+          <dt className="text-muted">{t.agent}</dt>
           <dd className="text-white">{approval.agentId}</dd>
-          <dt className="text-muted">ID</dt>
+          <dt className="text-muted">{t.id}</dt>
           <dd className="truncate font-mono text-white">{approval.id}</dd>
           {Object.entries(approval.metadata ?? {}).map(([key, value]) => (
             <div key={key} className="contents">
@@ -75,19 +75,19 @@ export function ApprovalCard({ approval, onApprove, onReject }: Props) {
           onClick={() => setShowDetail((value) => !value)}
           className="rounded-md border border-white/10 px-3 py-2 text-sm text-white hover:border-accent/40 hover:text-accent"
         >
-          Detalle
+          {t.detail}
         </button>
         <button
           onClick={() => onApprove(approval.id)}
           className="rounded-md border border-success/40 bg-success/15 px-3 py-2 text-sm font-medium text-success hover:bg-success/25"
         >
-          Aprobar
+          {t.approve}
         </button>
         <button
           onClick={() => onReject(approval.id)}
           className="rounded-md border border-danger/40 bg-danger/15 px-3 py-2 text-sm font-medium text-danger hover:bg-danger/25"
         >
-          Rechazar
+          {t.reject}
         </button>
       </div>
     </article>

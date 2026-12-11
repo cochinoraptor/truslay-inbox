@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { AdPreferences } from '../types';
+import { useI18n } from '../i18n/LanguageContext';
+import { format } from '../lib/format';
 
+/** Ids estables en español: se guardan así en localStorage. */
 export const AD_CATEGORIES = [
   'Viajes',
   'Tecnología',
@@ -51,6 +54,8 @@ interface Props {
 }
 
 export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props) {
+  const { t } = useI18n();
+  const c = t.preferencesModal;
   const [draft, setDraft] = useState<AdPreferences>(preferences);
   const [brandInput, setBrandInput] = useState('');
   const [ignoreInput, setIgnoreInput] = useState('');
@@ -115,22 +120,20 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg border border-accent/20 bg-panel p-5 shadow-2xl sm:p-6">
         <div className="mb-5 flex items-start justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-white">⚙️ Preferencias de publicidad</h2>
-            <p className="mt-1 text-sm text-muted">
-              Se guardan solo en este navegador. Nada sale de tu equipo.
-            </p>
+            <h2 className="text-lg font-semibold text-white">⚙️ {c.title}</h2>
+            <p className="mt-1 text-sm text-muted">{c.intro}</p>
           </div>
           <button
             onClick={onClose}
             className="rounded-md px-2 py-1 text-xl leading-none text-muted hover:bg-white/5 hover:text-white"
-            aria-label="Cerrar"
+            aria-label={c.close}
           >
             ×
           </button>
         </div>
 
         <section className="mb-5">
-          <h3 className="mb-2 text-sm font-medium text-white">Categorías permitidas</h3>
+          <h3 className="mb-2 text-sm font-medium text-white">{c.allowedCategories}</h3>
           <div className="grid grid-cols-2 gap-2">
             {AD_CATEGORIES.map((category) => (
               <label
@@ -143,7 +146,7 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
                   onChange={() => toggleCategory(category)}
                   className="h-4 w-4 accent-accent"
                 />
-                {category}
+                {c.adCategories[category] ?? category}
               </label>
             ))}
           </div>
@@ -151,7 +154,7 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
 
         <section className="mb-5">
           <label className="mb-2 block text-sm font-medium text-white" htmlFor="max-ads">
-            Máximo de anuncios por día
+            {c.maxPerDay}
           </label>
           <input
             id="max-ads"
@@ -171,7 +174,7 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
 
         <section className="mb-6">
           <label className="mb-2 block text-sm font-medium text-white" htmlFor="blocked-brand">
-            Marcas bloqueadas
+            {c.blockedBrands}
           </label>
           <div className="flex gap-2">
             <input
@@ -179,14 +182,14 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
               value={brandInput}
               onChange={(event) => setBrandInput(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && addBrand()}
-              placeholder="Ej. Nordica VPN"
+              placeholder={c.blockedPlaceholder}
               className="flex-1 rounded-md border border-white/10 bg-navy px-3 py-2 text-sm text-white outline-none placeholder:text-muted/60 focus:border-accent"
             />
             <button
               onClick={addBrand}
               className="rounded-md border border-accent/40 px-3 py-2 text-sm text-accent hover:bg-accent/10"
             >
-              Añadir
+              {c.add}
             </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -196,39 +199,39 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
                 className="inline-flex items-center gap-2 rounded-full border border-danger/30 bg-danger/10 px-3 py-1 text-xs text-danger"
               >
                 {brand}
-                <button onClick={() => removeBrand(brand)} aria-label={`Quitar ${brand}`}>
+                <button
+                  onClick={() => removeBrand(brand)}
+                  aria-label={format(c.removeBrand, { brand })}
+                >
                   ×
                 </button>
               </span>
             ))}
             {draft.blockedBrands.length === 0 && (
-              <span className="text-xs text-muted">Ninguna marca bloqueada.</span>
+              <span className="text-xs text-muted">{c.noneBlocked}</span>
             )}
           </div>
         </section>
 
         <section className="mb-6">
           <label className="mb-1 block text-sm font-medium text-white" htmlFor="ignored-brand">
-            Marcas que quiero ignorar
+            {c.ignoredBrands}
           </label>
-          <p className="mb-2 text-xs text-muted">
-            Se ocultan del panel "Exposición de marca". En el futuro también bloquearán su
-            contexto.
-          </p>
+          <p className="mb-2 text-xs text-muted">{c.ignoredHelp}</p>
           <div className="flex gap-2">
             <input
               id="ignored-brand"
               value={ignoreInput}
               onChange={(event) => setIgnoreInput(event.target.value)}
               onKeyDown={(event) => event.key === 'Enter' && addIgnored()}
-              placeholder="Ej. Nike"
+              placeholder={c.ignoredPlaceholder}
               className="flex-1 rounded-md border border-white/10 bg-navy px-3 py-2 text-sm text-white outline-none placeholder:text-muted/60 focus:border-[#a78bfa]"
             />
             <button
               onClick={addIgnored}
               className="rounded-md border border-[#a78bfa]/40 px-3 py-2 text-sm text-[#a78bfa] hover:bg-[#a78bfa]/10"
             >
-              Añadir
+              {c.add}
             </button>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -238,13 +241,16 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
                 className="inline-flex items-center gap-2 rounded-full border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-3 py-1 text-xs text-[#a78bfa]"
               >
                 {brand}
-                <button onClick={() => removeIgnored(brand)} aria-label={`Quitar ${brand}`}>
+                <button
+                  onClick={() => removeIgnored(brand)}
+                  aria-label={format(c.removeBrand, { brand })}
+                >
                   ×
                 </button>
               </span>
             ))}
             {draft.ignoredBrands.length === 0 && (
-              <span className="text-xs text-muted">Ninguna marca ignorada.</span>
+              <span className="text-xs text-muted">{c.noneIgnored}</span>
             )}
           </div>
         </section>
@@ -254,13 +260,13 @@ export function AdPreferencesModal({ open, preferences, onSave, onClose }: Props
             onClick={onClose}
             className="rounded-md px-4 py-2 text-sm text-muted hover:bg-white/5 hover:text-white"
           >
-            Cancelar
+            {c.cancel}
           </button>
           <button
             onClick={() => onSave(draft)}
             className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-navy hover:brightness-110"
           >
-            Guardar preferencias
+            {c.save}
           </button>
         </div>
       </div>

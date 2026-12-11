@@ -1,12 +1,5 @@
 import type { Category, Priority } from '../types';
-
-export const categoryLabel: Record<Category, string> = {
-  cost: 'Coste',
-  sponsored: 'Patrocinado',
-  security: 'Seguridad',
-  rbac: 'RBAC',
-  risk: 'Riesgo',
-};
+import { LANGS, type Dictionary, type Lang } from '../i18n/translations';
 
 export const categoryColor: Record<Category, string> = {
   cost: 'bg-accent/15 text-accent border-accent/30',
@@ -23,25 +16,26 @@ export const priorityColor: Record<Priority, string> = {
   critical: 'bg-danger/15 text-danger border-danger/30',
 };
 
-export const priorityLabel: Record<Priority, string> = {
-  low: 'Baja',
-  medium: 'Media',
-  high: 'Alta',
-  critical: 'Crítica',
-};
-
-export function timeAgo(timestamp: number): string {
-  const diff = Math.max(0, Date.now() - timestamp);
-  const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) return 'ahora mismo';
-  if (minutes < 60) return `hace ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `hace ${hours} h`;
-  return `hace ${Math.floor(hours / 24)} d`;
+/** Reemplaza `{name}` en una plantilla del diccionario. */
+export function format(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match,
+  );
 }
 
-export function formatTime(timestamp: number): string {
-  return new Date(timestamp).toLocaleString('es-ES', {
+export function timeAgo(timestamp: number, t: Dictionary): string {
+  const diff = Math.max(0, Date.now() - timestamp);
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return t.time.now;
+  if (minutes < 60) return format(t.time.minutes, { n: minutes });
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return format(t.time.hours, { n: hours });
+  return format(t.time.days, { n: Math.floor(hours / 24) });
+}
+
+export function formatTime(timestamp: number, lang: Lang): string {
+  const locale = LANGS.find((item) => item.id === lang)?.locale ?? 'es-ES';
+  return new Date(timestamp).toLocaleString(locale, {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

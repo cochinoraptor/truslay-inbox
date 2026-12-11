@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { BrandExposure, BrandStat } from '../types';
-import { formatTime, timeAgo } from '../lib/format';
+import { useI18n } from '../i18n/LanguageContext';
+import { format, formatTime, timeAgo } from '../lib/format';
 
 interface Props {
   exposures: BrandExposure[];
@@ -41,6 +42,7 @@ export function groupByBrand(exposures: BrandExposure[]): BrandStat[] {
 }
 
 export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences }: Props) {
+  const { lang, t } = useI18n();
   const ignored = useMemo(
     () => new Set(ignoredBrands.map((brand) => brand.trim().toLowerCase())),
     [ignoredBrands],
@@ -58,21 +60,19 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/5 px-4 py-3">
         <div>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-white">
-            📢 Exposición de marca
+            📢 {t.exposure.title}
           </h2>
-          <p className="mt-1 text-xs text-muted">
-            Marcas que el agente vio sin comprar nada. No bloquean al agente: solo se registran.
-          </p>
+          <p className="mt-1 text-xs text-muted">{t.exposure.subtitle}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="rounded-md border border-[#a78bfa]/30 bg-[#a78bfa]/10 px-2 py-1 text-xs text-[#a78bfa]">
-            {stats.length} marcas · {totalMentions} menciones
+            {format(t.exposure.badge, { brands: stats.length, mentions: totalMentions })}
           </span>
           <button
             onClick={onOpenPreferences}
             className="rounded-md border border-white/10 px-2 py-1 text-xs text-muted hover:border-[#a78bfa]/40 hover:text-[#a78bfa]"
           >
-            ⚙️ Preferencias
+            ⚙️ {t.exposure.preferences}
           </button>
         </div>
       </div>
@@ -82,10 +82,8 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
           <p className="text-2xl" aria-hidden>
             🫧
           </p>
-          <p className="mt-2 text-sm text-white">Todavía no hay exposiciones de marca</p>
-          <p className="mt-1 text-xs text-muted">
-            Cuando un agente lea contenido con contexto de marca, aparecerá aquí.
-          </p>
+          <p className="mt-2 text-sm text-white">{t.exposure.emptyTitle}</p>
+          <p className="mt-1 text-xs text-muted">{t.exposure.emptyBody}</p>
         </div>
       ) : (
         <ul className="divide-y divide-white/5">
@@ -99,8 +97,8 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
                   <div>
                     <p className="text-sm font-medium text-white">{item.brand}</p>
                     <p className="text-xs text-muted">
-                      {item.count} {item.count === 1 ? 'mención' : 'menciones'} · última{' '}
-                      {timeAgo(item.lastSeen)}
+                      {item.count} {item.count === 1 ? t.time.mentionOne : t.time.mentionMany} ·{' '}
+                      {format(t.exposure.lastSeen, { time: timeAgo(item.lastSeen, t) })}
                     </p>
                   </div>
                 </div>
@@ -122,7 +120,7 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
                 {item.sources.length > 4 && (
                   <span className="text-xs text-muted">+{item.sources.length - 4}</span>
                 )}
-                <span className="text-xs text-muted/60">{formatTime(item.lastSeen)}</span>
+                <span className="text-xs text-muted/60">{formatTime(item.lastSeen, lang)}</span>
               </div>
             </li>
           ))}
@@ -131,8 +129,10 @@ export function BrandExposureFeed({ exposures, ignoredBrands, onOpenPreferences 
 
       {ignored.size > 0 && (
         <p className="border-t border-white/5 px-4 py-2 text-xs text-muted">
-          {ignored.size} {ignored.size === 1 ? 'marca oculta' : 'marcas ocultas'} por tus
-          preferencias.
+          {format(t.exposure.hidden, {
+            count: ignored.size,
+            brands: ignored.size === 1 ? t.time.hiddenOne : t.time.hiddenMany,
+          })}
         </p>
       )}
     </section>

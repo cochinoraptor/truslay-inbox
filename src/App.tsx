@@ -10,22 +10,24 @@ import {
 import { BrandExposureFeed, groupByBrand } from './components/BrandExposureFeed';
 import { FirewallUpsell } from './components/FirewallUpsell';
 import { HowItWorks } from './components/HowItWorks';
+import { LangSwitch } from './components/LangSwitch';
 import { TruslayMark } from './components/TruslayMark';
+import { useI18n } from './i18n/LanguageContext';
 import { decide, fetchSnapshot } from './lib/api';
 import { mockExposures, mockPending, mockResolved } from './data/mockApprovals';
-import { categoryColor, categoryLabel, timeAgo } from './lib/format';
+import { categoryColor, format, timeAgo } from './lib/format';
 import type { AdPreferences, Approval, BrandExposure, Category, Stats } from './types';
 
 type Filter = 'all' | Category;
 type View = 'approvals' | 'exposure';
 
-const FILTERS: { id: Filter; label: string; icon: string }[] = [
-  { id: 'all', label: 'Todas', icon: '📥' },
-  { id: 'cost', label: 'Coste', icon: '💳' },
-  { id: 'sponsored', label: 'Patrocinado', icon: '🏷️' },
-  { id: 'security', label: 'Seguridad', icon: '🛡️' },
-  { id: 'rbac', label: 'RBAC', icon: '👥' },
-  { id: 'risk', label: 'Riesgo', icon: '⚠️' },
+const FILTERS: { id: Filter; icon: string }[] = [
+  { id: 'all', icon: '📥' },
+  { id: 'cost', icon: '💳' },
+  { id: 'sponsored', icon: '🏷️' },
+  { id: 'security', icon: '🛡️' },
+  { id: 'rbac', icon: '👥' },
+  { id: 'risk', icon: '⚠️' },
 ];
 
 const POLL_MS = 5_000;
@@ -41,6 +43,7 @@ function countStats(pending: Approval[], resolved: Approval[]): Stats {
 }
 
 export default function App() {
+  const { t } = useI18n();
   const [pending, setPending] = useState<Approval[]>(mockPending);
   const [resolved, setResolved] = useState<Approval[]>(mockResolved);
   const [exposures, setExposures] = useState<BrandExposure[]>(mockExposures);
@@ -122,6 +125,8 @@ export default function App() {
       .map((item) => item.sourceUrl),
   ).size;
 
+  const filterLabel = (id: Filter) => (id === 'all' ? t.all : t.category[id]);
+
   const resolveLocally = (id: string, status: 'approved' | 'rejected') => {
     const target = pending.find((item) => item.id === id);
     if (!target) return;
@@ -129,7 +134,9 @@ export default function App() {
     setPending((current) => current.filter((item) => item.id !== id));
     setResolved((current) => [decided, ...current]);
     setNotice(
-      status === 'approved' ? `Aprobado: ${target.action}` : `Rechazado: ${target.action}`,
+      format(status === 'approved' ? t.notices.approved : t.notices.rejected, {
+        action: target.action,
+      }),
     );
     setTimeout(() => setNotice(null), 4_000);
   };
@@ -150,41 +157,40 @@ export default function App() {
     setPreferences(next);
     savePreferences(next);
     setPrefsOpen(false);
-    setNotice('Preferencias de publicidad guardadas');
+    setNotice(t.notices.preferencesSaved);
     setTimeout(() => setNotice(null), 4_000);
   };
 
   return (
     <div className="min-h-screen bg-navy text-white">
       <header className="sticky top-0 z-20 border-b border-white/10 bg-navy/80 backdrop-blur-md">
-        <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-3 lg:px-6">
+        <div className="flex min-h-16 items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <TruslayMark className="h-9 w-9 shrink-0" title="Truslay" />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold uppercase tracking-[0.16em] text-white sm:text-lg">
+              <h1 className="truncate text-xs font-semibold uppercase tracking-[0.06em] text-white sm:text-lg sm:tracking-[0.16em]">
                 Truslay <span className="text-accent">Inbox</span>
               </h1>
-              <p className="hidden truncate text-[11px] text-muted sm:block">
-                Aprobaciones de agentes · 100% gratis y local
-              </p>
+              <p className="hidden truncate text-[11px] text-muted sm:block">{t.tagline}</p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-3 text-xs">
+          <div className="flex shrink-0 items-center gap-2 text-xs sm:gap-3">
             <span className="hidden items-center gap-1.5 whitespace-nowrap text-muted xl:flex">
               <span className={`h-2 w-2 rounded-full ${online ? 'bg-success' : 'bg-warning'}`} />
-              {online ? 'Servidor local conectado' : 'Modo demo (datos de ejemplo)'}
+              {online ? t.serverOnline : t.demoMode}
             </span>
             <span className="hidden whitespace-nowrap text-muted 2xl:inline">
-              Sync {timeAgo(lastSync)}
+              {t.sync} {timeAgo(lastSync, t)}
             </span>
+            <LangSwitch />
             <button
               onClick={() => setPrefsOpen(true)}
-              aria-label="Preferencias"
-              className="flex whitespace-nowrap items-center gap-1.5 rounded-md border border-white/15 px-3 py-1.5 text-sm text-white transition-colors hover:border-accent/40 hover:text-accent"
+              aria-label={t.preferences}
+              className="flex whitespace-nowrap items-center gap-1.5 rounded-md border border-white/15 px-2.5 py-1.5 text-sm text-white transition-colors hover:border-accent/40 hover:text-accent sm:px-3"
             >
               <SettingsIcon size={14} />
-              <span className="hidden sm:inline">Preferencias</span>
+              <span className="hidden sm:inline">{t.preferences}</span>
             </button>
           </div>
         </div>
@@ -193,7 +199,7 @@ export default function App() {
       <div className="flex">
         <aside className="hidden w-60 shrink-0 border-r border-white/5 p-4 lg:block">
           <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">
-            Vistas
+            {t.views}
           </p>
           <nav className="mb-6 space-y-1">
             <button
@@ -205,7 +211,7 @@ export default function App() {
               }`}
             >
               <span className="flex items-center gap-2">
-                <span aria-hidden>📥</span> Aprobaciones
+                <span aria-hidden>📥</span> {t.approvals}
               </span>
               <span className="rounded bg-white/5 px-1.5 text-xs">{pending.length}</span>
             </button>
@@ -218,7 +224,7 @@ export default function App() {
               }`}
             >
               <span className="flex items-center gap-2">
-                <span aria-hidden>📢</span> Exposición de marca
+                <span aria-hidden>📢</span> {t.brandExposure}
               </span>
               <span className="rounded bg-white/5 px-1.5 text-xs">{exposures.length}</span>
             </button>
@@ -227,7 +233,7 @@ export default function App() {
           {view === 'approvals' && (
             <>
               <p className="mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                Filtros
+                {t.filters}
               </p>
               <nav className="space-y-1">
                 {FILTERS.map((item) => (
@@ -242,7 +248,7 @@ export default function App() {
                   >
                     <span className="flex items-center gap-2">
                       <span aria-hidden>{item.icon}</span>
-                      {item.label}
+                      {filterLabel(item.id)}
                     </span>
                     <span className="rounded bg-white/5 px-1.5 text-xs">{counts[item.id]}</span>
                   </button>
@@ -252,41 +258,39 @@ export default function App() {
           )}
 
           <div className="mt-6 rounded-md border border-white/5 bg-panel p-3 text-xs">
-            <p className="mb-2 font-semibold text-white">Resumen</p>
+            <p className="mb-2 font-semibold text-white">{t.summary}</p>
             <dl className="space-y-1 text-muted">
               <div className="flex justify-between">
-                <dt>Pendientes</dt>
+                <dt>{t.stats.pending}</dt>
                 <dd className="text-white">{stats.pending}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Aprobadas</dt>
+                <dt>{t.stats.approved}</dt>
                 <dd className="text-success">{stats.approved}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Rechazadas</dt>
+                <dt>{t.stats.rejected}</dt>
                 <dd className="text-danger">{stats.rejected}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Caducadas</dt>
+                <dt>{t.stats.expired}</dt>
                 <dd className="text-warning">{stats.expired}</dd>
               </div>
               <div className="flex justify-between">
-                <dt>Marcas vistas</dt>
+                <dt>{t.stats.brandsSeen}</dt>
                 <dd className="text-[#a78bfa]">{visibleBrands.length}</dd>
               </div>
             </dl>
           </div>
 
-          <p className="mt-6 px-2 text-xs leading-relaxed text-muted/70">
-            Cada decisión se firma con SHA-256 en tu equipo. No hay cuentas ni facturación.
-          </p>
+          <p className="mt-6 px-2 text-xs leading-relaxed text-muted/70">{t.signatureNote}</p>
 
           <button
             onClick={() => setHowOpen(true)}
             className="mt-4 flex w-full items-center justify-between rounded-md border border-white/10 px-3 py-2 text-sm text-muted transition-colors hover:border-accent/40 hover:text-accent"
           >
             <span className="flex items-center gap-2">
-              <span aria-hidden>❓</span> Cómo funciona
+              <span aria-hidden>❓</span> {t.howItWorks}
             </span>
             <span aria-hidden>→</span>
           </button>
@@ -302,7 +306,7 @@ export default function App() {
                   : 'border-white/10 text-muted'
               }`}
             >
-              📥 Aprobaciones ({pending.length})
+              📥 {t.approvals} ({pending.length})
             </button>
             <button
               onClick={() => setView('exposure')}
@@ -312,13 +316,13 @@ export default function App() {
                   : 'border-white/10 text-muted'
               }`}
             >
-              📢 Exposición de marca ({exposures.length})
+              📢 {t.brandExposure} ({exposures.length})
             </button>
             <button
               onClick={() => setHowOpen(true)}
               className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-muted transition-colors hover:border-accent/40 hover:text-accent"
             >
-              ❓ Cómo funciona
+              ❓ {t.howItWorks}
             </button>
           </div>
 
@@ -334,7 +338,7 @@ export default function App() {
                       : 'border-white/10 text-muted'
                   }`}
                 >
-                  {item.icon} {item.label} ({counts[item.id]})
+                  {item.icon} {filterLabel(item.id)} ({counts[item.id]})
                 </button>
               ))}
             </div>
@@ -343,26 +347,26 @@ export default function App() {
           {view === 'approvals' ? (
             <>
               <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <StatCard label="Pendientes" value={stats.pending} accent="text-accent" />
+                <StatCard label={t.stats.pending} value={stats.pending} accent="text-accent" />
                 <StatCard
-                  label="Patrocinados"
+                  label={t.stats.sponsored}
                   value={stats.sponsored}
                   accent="text-warning"
                 />
-                <StatCard label="Aprobadas" value={stats.approved} accent="text-success" />
-                <StatCard label="Rechazadas" value={stats.rejected} accent="text-danger" />
+                <StatCard label={t.stats.approved} value={stats.approved} accent="text-success" />
+                <StatCard label={t.stats.rejected} value={stats.rejected} accent="text-danger" />
               </div>
 
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
-                  {filter === 'all' ? 'Bandeja de entrada' : categoryLabel[filter]}
+                  {filter === 'all' ? t.inbox : t.category[filter]}
                   <span className="ml-2 text-white">{visible.length}</span>
                 </h2>
                 {filter !== 'all' && (
                   <span
                     className={`rounded-md border px-2 py-0.5 text-xs ${categoryColor[filter]}`}
                   >
-                    Filtro activo
+                    {t.activeFilter}
                   </span>
                 )}
               </div>
@@ -381,10 +385,8 @@ export default function App() {
                     <p className="text-3xl" aria-hidden>
                       ✅
                     </p>
-                    <p className="mt-2 text-sm text-white">No hay aprobaciones pendientes</p>
-                    <p className="mt-1 text-xs text-muted">
-                      Tu agente espera aquí cuando necesita permiso.
-                    </p>
+                    <p className="mt-2 text-sm text-white">{t.emptyApprovalsTitle}</p>
+                    <p className="mt-1 text-xs text-muted">{t.emptyApprovalsBody}</p>
                   </div>
                 )}
               </div>
@@ -394,10 +396,10 @@ export default function App() {
           ) : (
             <>
               <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <StatCard label="Marcas" value={visibleBrands.length} accent="text-[#a78bfa]" />
-                <StatCard label="Menciones" value={totalMentions} accent="text-[#a78bfa]" />
-                <StatCard label="Fuentes" value={totalSources} accent="text-[#93a5ff]" />
-                <StatCard label="Ocultas" value={ignoredSet.size} accent="text-muted" />
+                <StatCard label={t.stats.brands} value={visibleBrands.length} accent="text-[#a78bfa]" />
+                <StatCard label={t.stats.mentions} value={totalMentions} accent="text-[#a78bfa]" />
+                <StatCard label={t.stats.sources} value={totalSources} accent="text-[#93a5ff]" />
+                <StatCard label={t.stats.hidden} value={ignoredSet.size} accent="text-muted" />
               </div>
 
               <BrandExposureFeed
