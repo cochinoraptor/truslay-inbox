@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Environment files (keep .env.example tracked if one is added)
+.env
+.env.local
+.env.production
+.env.*.local
+
 # Local inbox data (SQLite or JSON journal)
 .truslay-inbox*
 .truslay/
